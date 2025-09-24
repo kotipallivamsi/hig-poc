@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:munit="http://www.mulesoft.org/schema/mule/munit" xmlns:munit-tools="http://www.mulesoft.org/schema/mule/munit-tools"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation"
+	xsi:schemaLocation="
+		http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+		http://www.mulesoft.org/schema/mule/munit http://www.mulesoft.org/schema/mule/munit/current/mule-munit.xsd
+		http://www.mulesoft.org/schema/mule/munit-tools  http://www.mulesoft.org/schema/mule/munit-tools/current/mule-munit-tools.xsd">
+	<munit:config name="h2_demo-test-suite.xml" />
+	<munit:test name="h2_demo-test-suite-h2_demoFlowTest" doc:id="375f433d-d56b-4886-81c7-987e3265dea8" description="Test">
+		<munit:execution >
+			<flow-ref doc:name="Flow-ref to h2_demoFlow" doc:id="887be30d-58b0-4125-a29e-bae098723b7f" name="h2_demoFlow"/>
+		</munit:execution>
+	</munit:test>
+
+
+</mule>

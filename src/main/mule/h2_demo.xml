@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:db="http://www.mulesoft.org/schema/mule/db"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="05102d3f-20f2-4e93-9402-3b80e93f80bf" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<db:config name="H2_Config" doc:name="Database Config" doc:id="18ef21e3-b3e7-46b9-8313-95a2a84bf714" >
+		<db:generic-connection url="jdbc:h2:tcp://localhost/~/test;SCHEMA=SALE" driverClassName="org.h2.Driver" user="sa" />
+	</db:config>
+	<flow name="h2_demoFlow" doc:id="82af622f-b960-4698-b937-d90f080b3728" >
+		<http:listener doc:name="Listener" doc:id="306ae8e5-dfa8-4408-972f-b25179d4dd05" config-ref="HTTP_Listener_config" path="/h2demo"/>
+		<db:insert doc:name="Insert" doc:id="9f6cf124-c151-44fb-b87b-88dd45236cfb" config-ref="H2_Config">
+			<db:sql><![CDATA[INSERT INTO DEV.DEP (ID,EMP_ID,ADDRESS) VALUES(:id,:emp_id,:address);
+
+]]></db:sql>
+			<db:input-parameters><![CDATA[#[payload]]]></db:input-parameters>
+		</db:insert>
+	</flow>
+	<flow name="h2_demoFlow1" doc:id="d0289267-b486-4e0e-91bd-824e8751022c" >
+		<http:listener doc:name="Listener" doc:id="5e9a9e0b-1fe0-4025-b137-27de57696037" config-ref="HTTP_Listener_config" path="/h2demo1"/>
+		<db:select doc:name="Select" doc:id="f717b29c-a059-4801-ac41-a37bd0688457" config-ref="H2_Config">
+			<db:sql ><![CDATA[SELECT * FROM DEV.DEP;]]></db:sql>
+		</db:select>
+		<ee:transform doc:name="Transform Message" doc:id="4b5ba4ce-367e-4b60-adfc-26c5e8118334" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+	<flow name="h2_demoFlow2" doc:id="9267aca7-0f13-4e77-a1f8-d0e31df9761b" >
+		<http:listener doc:name="Listener" doc:id="80d61139-895e-491d-be44-a0f668998a34" config-ref="HTTP_Listener_config" path="/h2demo2"/>
+		<db:update doc:name="Update" doc:id="ed056065-2e5b-4aa8-93d0-53fbcef00b10" config-ref="H2_Config">
+			<db:sql ><![CDATA[UPDATE DEV.DEP SET ADDRESS =:address WHERE EMP_ID =:emp_id;]]></db:sql>
+			<db:input-parameters ><![CDATA[#[payload]]]></db:input-parameters>
+		</db:update>
+		<ee:transform doc:name="Transform Message" doc:id="c3846301-2e5c-49f1-bd14-f2b3072195a7" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+payload]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+	</flow>
+</mule>
