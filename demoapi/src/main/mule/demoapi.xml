@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:batch="http://www.mulesoft.org/schema/mule/batch" xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core"
+	xmlns:file="http://www.mulesoft.org/schema/mule/file"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/file http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd
+http://www.mulesoft.org/schema/mule/batch http://www.mulesoft.org/schema/mule/batch/current/mule-batch.xsd">
+	<file:config name="File_Config" doc:name="File Config" doc:id="d0768b0a-c7a3-487e-99c5-841c875e94c8" >
+		<file:connection/>
+	</file:config>
+	<flow name="demoapiFlow" doc:id="ca5d511a-22fa-480d-acf8-d8b7cd602a37" >
+		<file:listener doc:name="On New or Updated File" doc:id="f52ce3ca-d6a3-44ac-81ba-7e4b1dc276f2" config-ref="File_Config" directory="C:\Users\346225\Desktop\inputdata" timeBetweenSizeCheckUnit="DAYS">
+			<scheduling-strategy >
+				<fixed-frequency timeUnit="DAYS" frequency="1"/>
+			</scheduling-strategy>
+		</file:listener>
+		<ee:transform doc:name="Transform Message" doc:id="79f0850a-607f-4cd9-9eca-6d50db9a0896" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+var jsonData = read(payload, "application/json")
+---
+jsonData]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="a6b112e3-44be-43fc-9ae7-b501ba4df9c9" message="#[payload]"/>
+		<ee:transform doc:name="Transform Message" doc:id="8f934b13-37b2-4097-92f2-ce4bf176d64c" >
+			<ee:message >
+				<ee:set-payload ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    numbers: ( payload filter (item) -> item is Number) map((n)  -> (n * 5)),
+    string: (payload filter (item) -> item is String) map ((s, index) -> (s ++ "hig"))
+}]]></ee:set-payload>
+			</ee:message>
+		</ee:transform>
+		<batch:job jobName="demoapiBatch_Job" doc:id="bf6c5d89-9b3a-4118-bac9-1bca0169b20c" maxConcurrency="1" maxFailedRecords="5" blockSize="10">
+			<batch:process-records >
+				<batch:step name="Batch_Step" doc:id="8846e25e-7cfd-4f4b-a932-2b6b4e1dffcc" acceptPolicy="ALL" acceptExpression="#[!isEmpty(payload.string)]">
+					<logger level="INFO" doc:name="Logger" doc:id="8ed861aa-d889-47d2-af3d-77455c67468f" message="#[payload]"/>
+					<!-- [STUDIO:"Raise error"]<raise-error doc:name="Raise error" doc:id="0ec54ea6-e094-4c4f-acac-8d79f67b66a0" type="CUSTOM:FILE_CONNECTIVITY" description="BADREQUEST" /> [STUDIO] -->
+					<file:write doc:name="Write" doc:id="5271cebf-a45c-4701-8a94-13dfa103f2f7" config-ref="File_Config" path="C:\Users\346225\Desktop\output\data.txt" mode="APPEND"/>
+				</batch:step>
+				<batch:step name="Batch_Step1" doc:id="46387ae5-cf15-4251-8635-a5851578682a" acceptPolicy="ALL" acceptExpression="#[!isEmpty(payload.numbers)]">
+					<logger level="INFO" doc:name="Logger" doc:id="e7e13ec9-0c28-4260-9bd5-1492b5325e0c" message="#[payload]"/>
+					<file:write doc:name="Write" doc:id="141ddd53-b497-4ff6-9602-7b667682a2fe" config-ref="File_Config" path="C:\Users\346225\Desktop\OutputFailurerecords\data.txt" mode="APPEND"/>
+				</batch:step>
+			</batch:process-records>
+		</batch:job>
+		<error-handler>
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="a7fd6ff6-efd5-498e-9067-8f2faac487c1" type="ANY">
+				<logger level="INFO" doc:name="Logger" doc:id="f7845bc2-8b8f-4e43-a3bd-f69a7f2ff645" message="#[error.errorType]"/>
+			</on-error-propagate>
+		</error-handler>
+	</flow>
+</mule>
